@@ -14,10 +14,9 @@ import com.example.claudeaidemo.repository.JobFunctionRepository;
 import com.example.claudeaidemo.repository.PersonRepository;
 import com.example.claudeaidemo.repository.PersonSpecifications;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @Transactional
@@ -39,8 +38,14 @@ public class PersonService {
     }
 
     @Transactional(readOnly = true)
-    public List<PersonDto> findAll() {
-        return personRepository.findAll().stream().map(personMapper::toDto).toList();
+    public PageResponse<PersonDto> findAll(Pageable pageable) {
+        // Passing a null Specification applies no filtering while still routing through the
+        // entity-graph-enabled findAll override, keeping the to-one associations eager-fetched
+        // and avoiding the N+1 that mapping each row would otherwise trigger.
+        return PageResponse.from(
+                personRepository.findAll((Specification<Person>) null, pageable)
+                        .map(personMapper::toDto)
+        );
     }
 
     @Transactional(readOnly = true)

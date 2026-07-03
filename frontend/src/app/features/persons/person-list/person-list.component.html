@@ -57,3 +57,12 @@
 </mat-table>
 
 <p *ngIf="!loading && persons.length === 0" class="empty-msg">No persons found.</p>
+
+<mat-paginator *ngIf="!loading"
+  [length]="totalElements"
+  [pageSize]="pageSize"
+  [pageIndex]="pageIndex"
+  [pageSizeOptions]="pageSizeOptions"
+  (page)="onPage($event)"
+  showFirstLastButtons>
+</mat-paginator>
