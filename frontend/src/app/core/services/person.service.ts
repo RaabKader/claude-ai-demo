@@ -10,8 +10,15 @@ export class PersonService {
 
   constructor(private http: HttpClient) {}
 
-  getAll(): Observable<Person[]> {
-    return this.http.get<Person[]>(this.url);
+  /** Loads a single page of persons from the paginated backend endpoint. */
+  getPage(pageRequest: PageRequest): Observable<Page<Person>> {
+    let params = new HttpParams()
+      .set('page', pageRequest.page)
+      .set('size', pageRequest.size);
+    if (pageRequest.sort) {
+      params = params.set('sort', pageRequest.sort);
+    }
+    return this.http.get<Page<Person>>(this.url, { params });
   }
 
   search(criteria: PersonSearchCriteria, pageRequest: PageRequest): Observable<Page<Person>> {

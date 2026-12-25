@@ -15,8 +15,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/v1/persons")
 @Tag(name = "Persons", description = "Person management")
@@ -29,9 +27,12 @@ public class PersonController {
     }
 
     @GetMapping
-    @Operation(summary = "Get all persons")
-    public List<PersonDto> getAll() {
-        return personService.findAll();
+    @Operation(summary = "Get all persons (paginated)",
+            description = "Returns a paginated list of persons. "
+                    + "Use ?page=, ?size= and ?sort=field,(asc|desc) query params.")
+    public PageResponse<PersonDto> getAll(
+            @PageableDefault(sort = "lastName", direction = Sort.Direction.ASC) Pageable pageable) {
+        return personService.findAll(pageable);
     }
 
     @PostMapping("/search")
